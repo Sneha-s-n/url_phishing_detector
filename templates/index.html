@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhishGuard | Phishing Detection</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">🛡 PhishGuard</div>
+</nav>
+
+<header class="hero">
+    <div class="hero-badge">CYBERSECURITY THREAT ANALYSIS</div>
+
+    <h1>Detect <span>Phishing</span><br>Before It Detects You</h1>
+
+    <p>
+        Analyze suspicious URLs and emails with a
+        rule-based phishing detection engine.
+    </p>
+</header>
+
+<main class="container">
+
+    <!-- ANALYZER SELECTOR -->
+
+    <div class="analyzer-selector">
+
+        <button
+            type="button"
+            class="selector-btn {% if active_panel == 'url' %}active{% endif %}"
+            onclick="showAnalyzer('url')">
+
+            🔗 URL Analyzer
+
+        </button>
+
+        <button
+            type="button"
+            class="selector-btn {% if active_panel == 'email' %}active{% endif %}"
+            onclick="showAnalyzer('email')">
+
+            📧 Email Analyzer
+
+        </button>
+
+    </div>
+
+
+    <!-- URL ANALYZER -->
+
+    <div id="url-panel"
+         {% if active_panel != 'url' %}hidden{% endif %}>
+
+        <section class="scanner-card">
+
+            <div class="section-heading">
+
+                <div class="icon-box">🔗</div>
+
+                <div>
+                    <h2>URL Threat Analysis</h2>
+                    <p>Analyze a suspicious website address.</p>
+                </div>
+
+            </div>
+
+            <form method="POST">
+
+                <input type="hidden" name="action" value="url">
+
+                <label for="url">Website URL</label>
+
+                <input
+                    type="text"
+                    id="url"
+                    name="url"
+                    placeholder="https://example.com"
+                    value="{{ scanned_url }}"
+                    required
+                >
+
+                <button type="submit" class="primary-btn">
+                    Analyze URL
+                </button>
+
+            </form>
+
+        </section>
+
+
+        {% if result %}
+
+        <section class="result-card">
+
+            <h2>URL Analysis Results</h2>
+
+            <div class="score-container">
+
+                <div class="score-circle
+                    {% if result.score >= 70 %}
+                        high
+                    {% elif result.score >= 35 %}
+                        medium
+                    {% else %}
+                        low
+                    {% endif %}">
+
+                    <span>{{ result.score }}</span>
+                    <small>/100</small>
+
+                </div>
+
+                <div class="score-details">
+
+                    <h3>{{ result.classification }}</h3>
+
+                    <p class="scanned-text">
+                        {{ result.url }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-bar
+                    {% if result.score >= 70 %}
+                        high-bar
+                    {% elif result.score >= 35 %}
+                        medium-bar
+                    {% else %}
+                        low-bar
+                    {% endif %}"
+                    style="width: {{ result.score }}%;">
+                </div>
+
+            </div>
+
+            <h3>Detection Indicators</h3>
+
+            <ul class="reason-list">
+
+                {% for reason in result.reasons %}
+
+                <li>
+                    <span class="bullet">●</span>
+                    {{ reason }}
+                </li>
+
+                {% endfor %}
+
+            </ul>
+
+        </section>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- EMAIL ANALYZER -->
+
+    <div id="email-panel"
+         {% if active_panel != 'email' %}hidden{% endif %}>
+
+        <section class="scanner-card">
+
+            <div class="section-heading">
+
+                <div class="icon-box">📧</div>
+
+                <div>
+                    <h2>Email Threat Analysis</h2>
+                    <p>Analyze suspicious email messages.</p>
+                </div>
+
+            </div>
+
+            <form method="POST" class="email-form">
+
+                <input type="hidden" name="action" value="email">
+
+                <label for="sender">Sender Email</label>
+
+                <input
+                    type="text"
+                    id="sender"
+                    name="sender"
+                    placeholder="sender@example.com"
+                    value="{{ sender }}"
+                >
+
+                <label for="subject">Email Subject</label>
+
+                <input
+                    type="text"
+                    id="subject"
+                    name="subject"
+                    placeholder="Enter email subject"
+                    value="{{ subject }}"
+                >
+
+                <label for="email_body">Email Message</label>
+
+                <textarea
+                    id="email_body"
+                    name="email_body"
+                    rows="7"
+                    placeholder="Paste the email message here..."
+                >{{ email_body }}</textarea>
+
+                <button type="submit" class="primary-btn">
+                    Analyze Email
+                </button>
+
+            </form>
+
+        </section>
+
+
+        {% if email_result %}
+
+        <section class="result-card">
+
+            <h2>Email Analysis Results</h2>
+
+            <div class="score-container">
+
+                <div class="score-circle
+                    {% if email_result.score >= 70 %}
+                        high
+                    {% elif email_result.score >= 35 %}
+                        medium
+                    {% else %}
+                        low
+                    {% endif %}">
+
+                    <span>{{ email_result.score }}</span>
+                    <small>/100</small>
+
+                </div>
+
+                <div class="score-details">
+
+                    <h3>{{ email_result.classification }}</h3>
+
+                    <p>
+                        Sender:
+                        {{ email_result.sender or "Not provided" }}
+                    </p>
+
+                    <p>
+                        Subject:
+                        {{ email_result.subject or "Not provided" }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-bar
+                    {% if email_result.score >= 70 %}
+                        high-bar
+                    {% elif email_result.score >= 35 %}
+                        medium-bar
+                    {% else %}
+                        low-bar
+                    {% endif %}"
+                    style="width: {{ email_result.score }}%;">
+                </div>
+
+            </div>
+
+            <h3>Email Detection Indicators</h3>
+
+            <ul class="reason-list">
+
+                {% for reason in email_result.reasons %}
+
+                <li>
+                    <span class="bullet">●</span>
+                    {{ reason }}
+                </li>
+
+                {% endfor %}
+
+            </ul>
+
+
+            <div class="embedded-links">
+
+                <h3>Embedded URLs</h3>
+
+                {% if email_result.urls %}
+
+                    {% for link in email_result.urls %}
+
+                    <div class="link-item">
+                        <span>🔗</span>
+                        <code>{{ link }}</code>
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>No URLs were extracted from the email body.</p>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="disclaimer">
+        <p>
+            PhishGuard uses heuristic rules for educational
+            and defensive analysis. Results are not definitive
+            proof that a URL or email is safe or malicious.
+        </p>
+    </div>
+
+</main>
+
+
+<footer>
+    <p>PhishGuard | Cybersecurity Project</p>
+    <p>Built using Python, Flask and HTML/CSS</p>
+</footer>
+
+
+<script>
+
+    function showAnalyzer(panel) {
+
+        const urlPanel = document.getElementById("url-panel");
+        const emailPanel = document.getElementById("email-panel");
+
+        const buttons = document.querySelectorAll(".selector-btn");
+
+        urlPanel.hidden = panel !== "url";
+        emailPanel.hidden = panel !== "email";
+
+        buttons.forEach(function(button) {
+            button.classList.remove("active");
+        });
+
+        if (panel === "url") {
+            buttons[0].classList.add("active");
+        } else {
+            buttons[1].classList.add("active");
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
